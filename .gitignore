@@ -9,3 +9,5 @@
 /dataSources/
 /dataSources.local.xml
 /node_modules/
+# videos downloaded by scripts/thumb-picker
+/scripts/thumb-picker/videos/

@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thumbnail picker</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f5f7; --panel: #ffffff; --line: #e1e1e6; --text: #1c1c21; --muted: #6c6c78;
+    --accent: #2f6fde; --ok: #188a4b; --err: #c93030; --sel: #e4ecfb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141417; --panel: #1c1c21; --line: #2d2d34; --text: #ececf1; --muted: #9696a3;
+      --accent: #6c9eff; --ok: #3cc17a; --err: #ff6b6b; --sel: #243250;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text);
+    display: grid; grid-template-columns: 320px minmax(0, 1fr);
+  }
+  button, select, input { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+
+  aside { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; height: 100vh; min-height: 0; }
+  .side-head { padding: 14px 14px 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 15px; margin: 0; }
+  #progress { color: var(--muted); font-size: 12px; }
+  .filters { display: flex; gap: 6px; }
+  .filters input { flex: 1; min-width: 0; }
+  input[type=search], select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+  #list { list-style: none; margin: 0; padding: 6px; overflow-y: auto; flex: 1; }
+  #list li { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px; border-radius: 8px; cursor: pointer; }
+  #list li:hover { background: color-mix(in srgb, var(--sel) 60%, transparent); }
+  #list li.sel { background: var(--sel); }
+  #list li.absent { opacity: .55; }
+  .mini { display: block; width: 88px; aspect-ratio: 16 / 9; border-radius: 5px; background: var(--line); object-fit: cover; }
+  .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta { font-size: 12px; color: var(--muted); display: flex; gap: 4px 6px; flex-wrap: wrap; align-items: center; }
+  .tag { font-size: 11px; line-height: 16px; padding: 0 6px; border-radius: 99px; border: 1px solid var(--line); }
+  .tag.ok { color: var(--ok); border-color: currentColor; }
+
+  main { height: 100vh; overflow-y: auto; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .top { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
+  .top h2 { margin: 0; font-size: 18px; }
+  .muted, .top a { color: var(--muted); font-size: 13px; }
+  #player { display: flex; flex-direction: column; gap: 12px; }
+  .stage { background: #000; border-radius: 10px; overflow: hidden; display: flex; justify-content: center; }
+  video { display: block; max-width: 100%; max-height: 56vh; }
+  .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #scrub { flex: 1; min-width: 200px; accent-color: var(--accent); }
+  .readout { font-variant-numeric: tabular-nums; min-width: 210px; text-align: right; }
+  .btn { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .btn:hover { border-color: var(--accent); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 6px 14px; }
+  .spacer { flex: 1; }
+  label.check { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 13px; cursor: pointer; }
+  .compare { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+  figure { margin: 0; display: grid; gap: 4px; }
+  figcaption { font-size: 12px; color: var(--muted); }
+  .frame { display: block; width: 320px; aspect-ratio: 16 / 9; border-radius: 6px; background: var(--line); object-fit: cover; }
+  .frame.card { width: 200px; aspect-ratio: 16 / 10; }
+  .frame.wide { aspect-ratio: 21 / 9; }
+  .frame.none { display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 12px; }
+  #status { min-height: 1.45em; font-size: 13px; }
+  #status.ok { color: var(--ok); }
+  #status.err { color: var(--err); }
+  .empty { padding: 40px 20px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; display: grid; gap: 12px; justify-items: center; }
+  code { font: 12px ui-monospace, Consolas, monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; }
+  .keys { font-size: 12px; color: var(--muted); display: flex; gap: 4px 14px; flex-wrap: wrap; }
+  kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--panel); color: var(--text); }
+</style>
+</head>
+<body>
+<aside>
+  <div class="side-head">
+    <h1>Thumbnail picker</h1>
+    <div id="progress">Loading…</div>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Trick or video id" aria-label="Search">
+      <select id="filter" aria-label="Show">
+        <option value="all">All</option>
+        <option value="todo">Not picked yet</option>
+        <option value="main">Card videos</option>
+        <option value="missing">YouTube frame</option>
+        <option value="absent">Not downloaded</option>
+      </select>
+    </div>
+  </div>
+  <ul id="list"></ul>
+</aside>
+
+<main>
+  <div class="top">
+    <h2 id="name">–</h2>
+    <span class="muted" id="vid"></span>
+    <span class="muted" id="info"></span>
+    <a id="yt" target="_blank" rel="noopener">Open on YouTube</a>
+  </div>
+
+  <section id="player" hidden>
+    <div class="stage"><video id="video" muted playsinline preload="auto"></video></div>
+    <div class="bar">
+      <input id="scrub" type="range" min="0" max="0" step="1" value="0" aria-label="Frame">
+      <span class="readout" id="readout">0:00.000 · frame 0</span>
+    </div>
+    <div class="bar">
+      <button class="btn" data-step="-1s" title="Back 1 second (Shift+←)">−1 s</button>
+      <button class="btn" data-step="-1" title="Previous frame (←)">−1 frame</button>
+      <button class="btn" id="play" title="Play / pause (Space)">Play</button>
+      <button class="btn" data-step="1" title="Next frame (→)">+1 frame</button>
+      <button class="btn" data-step="1s" title="Forward 1 second (Shift+→)">+1 s</button>
+      <select id="rate" aria-label="Playback speed">
+        <option value="0.1">0.1×</option>
+        <option value="0.25">0.25×</option>
+        <option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option>
+      </select>
+      <span class="spacer"></span>
+      <label class="check"><input type="checkbox" id="advance"> Next video after saving</label>
+      <button class="btn primary" id="save" title="Save this frame (Enter)">Save this frame</button>
+    </div>
+    <div class="compare">
+      <figure>
+        <img id="current" class="frame" alt="">
+        <div id="noCurrent" class="frame none" hidden>No own thumbnail yet:<br>the app shows a YouTube frame</div>
+        <figcaption>Current thumbnail</figcaption>
+      </figure>
+      <figure><canvas id="new" class="frame" width="640" height="360"></canvas><figcaption>This frame, saved as 16:9</figcaption></figure>
+      <figure><canvas id="asCard" class="frame card" width="400" height="250"></canvas><figcaption>On a trick card (16:10)</figcaption></figure>
+      <figure><canvas id="asBanner" class="frame wide" width="640" height="274"></canvas><figcaption>As the home page banner (21:9)</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="absent" class="empty" hidden>
+    <div>This video is not downloaded yet.</div>
+    <button class="btn primary" id="download">Download it</button>
+    <div>or all of them at once: <code>python scripts/thumb-picker/picker.py download</code></div>
+  </section>
+
+  <div id="status" role="status"></div>
+  <div class="keys">
+    <span><kbd>←</kbd> <kbd>→</kbd> or <kbd>,</kbd> <kbd>.</kbd> one frame</span>
+    <span><kbd>Shift</kbd>+<kbd>←</kbd> <kbd>→</kbd> one second</span>
+    <span><kbd>Space</kbd> play / pause</span>
+    <span><kbd>Enter</kbd> save the frame</span>
+    <span><kbd>↑</kbd> <kbd>↓</kbd> previous / next video</span>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s)
+const video = $('#video'), list = $('#list'), scrub = $('#scrub')
+// the saved 16:9 image, then how the app crops it again (cards are 16:10, the home banner 21:9)
+const previews = [[$('#new'), 16 / 9], [$('#asCard'), 16 / 10], [$('#asBanner'), 21 / 9]]
+// gives the exact presentation time of the frame on screen; currentTime is only approximate
+const hasFrameCallback = 'requestVideoFrameCallback' in HTMLVideoElement.prototype
+
+let all = [], current = null
+let fps = 30, frames = 1
+let shown = 0        // time of the frame on screen
+let target = null    // frame being seeked to, so quick key presses add up
+let scrubbing = false, saving = false
+const version = {}   // cache-busters for thumbnails rewritten in this session
+
+const thumbUrl = (id, w = 480) => `/thumbs/${id}-${w}.webp?v=${version[id] || 0}`
+const fmt = t => { const m = Math.floor(t / 60); return `${m}:${(t - m * 60).toFixed(3).padStart(6, '0')}` }
+const frameNow = () => hasFrameCallback ? Math.round(shown * fps) : Math.floor(shown * fps + 1e-6)
+
+function status(text, kind = '') { const el = $('#status'); el.textContent = text; el.className = kind }
+
+async function api(url, opts) {
+  const res = await fetch(url, opts)
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || `${res.status} ${res.statusText}`)
+  return data
+}
+
+// ---- list ----
+function visible() {
+  const q = $('#search').value.trim().toLowerCase(), f = $('#filter').value
+  return all.filter(v =>
+    (!q || v.id.toLowerCase().includes(q) || v.tricks.some(t => t.toLowerCase().includes(q))) &&
+    (f === 'all' || (f === 'todo' && !v.pick) || (f === 'main' && v.main) ||
+     (f === 'missing' && !v.local) || (f === 'absent' && !v.downloaded)))
+}
+
+function tag(text, cls = '') {
+  const s = document.createElement('span'); s.className = `tag ${cls}`; s.textContent = text; return s
+}
+
+function renderList() {
+  const picked = all.filter(v => v.pick).length, have = all.filter(v => v.downloaded).length
+  $('#progress').textContent = `${picked} of ${all.length} picked here · ${have} downloaded`
+  list.replaceChildren(...visible().map(v => {
+    const li = document.createElement('li')
+    li.dataset.id = v.id
+    li.classList.toggle('sel', v === current)
+    li.classList.toggle('absent', !v.downloaded)
+    const pic = v.local
+      ? Object.assign(document.createElement('img'), { src: thumbUrl(v.id), loading: 'lazy', alt: '' })
+      : document.createElement('div')
+    pic.className = 'mini'
+    const name = document.createElement('div'); name.className = 'name'; name.textContent = v.tricks.join(', ')
+    const meta = document.createElement('div'); meta.className = 'meta'
+    meta.append(v.id)
+    if (v.pick) meta.append(tag('picked', 'ok'))
+    if (!v.main) meta.append(tag('extra video'))
+    if (!v.local) meta.append(tag('YouTube frame'))
+    if (!v.downloaded) meta.append(tag('not downloaded'))
+    const text = document.createElement('div'); text.append(name, meta)
+    li.append(pic, text)
+    li.onclick = () => select(v.id)
+    return li
+  }))
+}
+
+function move(d) {
+  const shownIds = new Set(visible())
+  for (let i = all.indexOf(current) + d; i >= 0 && i < all.length; i += d)
+    if (shownIds.has(all[i])) return select(all[i].id)
+}
+
+// ---- selected video ----
+function showCurrent() {
+  const img = $('#current')
+  img.hidden = !current.local
+  $('#noCurrent').hidden = current.local
+  if (current.local) img.src = thumbUrl(current.id, 960)
+}
+
+async function select(id) {
+  const v = all.find(x => x.id === id)
+  if (!v) return
+  current = v
+  history.replaceState(null, '', `#${id}`)
+  for (const li of list.children) li.classList.toggle('sel', li.dataset.id === id)
+  list.querySelector('.sel')?.scrollIntoView({ block: 'nearest' })
+  $('#name').textContent = v.tricks.join(', ')
+  $('#vid').textContent = id + (v.main ? '' : ' · extra video (Trick page only)')
+  $('#info').textContent = ''
+  $('#yt').href = `https://youtu.be/${id}`
+  showCurrent()
+  status('')
+  $('#player').hidden = !v.downloaded
+  $('#absent').hidden = v.downloaded
+  video.pause()
+  if (!v.downloaded) { video.removeAttribute('src'); video.load(); return }
+  try {
+    const info = await api(`/api/probe/${id}`)
+    if (current !== v) return
+    fps = info.fps
+    frames = Math.max(1, Math.floor(info.duration * fps))
+    scrub.max = frames - 1
+    $('#info').textContent = `${info.width}×${info.height} · ${+fps.toFixed(3)} fps · ${frames} frames`
+  } catch (e) { status(e.message, 'err') }
+  if (current !== v) return
+  target = v.pick ? v.pick.frame : 0
+  shown = 0
+  video.src = `/video/${id}`
+  video.playbackRate = video.defaultPlaybackRate = +$('#rate').value
+  video.addEventListener('loadedmetadata', () => { if (current === v) seekFrame(target) }, { once: true })
+}
+
+function drawCrop(canvas, aspect) {
+  const vw = video.videoWidth, vh = video.videoHeight
+  if (!vw) return
+  // centre 16:9 of the frame (what gets saved), then centre-cropped to the shape the app shows
+  let w = Math.min(vw, vh * 16 / 9), h = Math.min(vh, vw * 9 / 16)
+  if (aspect > 16 / 9) h = w / aspect
+  else w = h * aspect
+  canvas.getContext('2d').drawImage(video, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, canvas.width, canvas.height)
+}
+
+function refresh() {
+  const n = frameNow()
+  $('#readout').textContent = `${fmt(shown)} · frame ${n} / ${frames - 1}`
+  if (!scrubbing) scrub.value = n
+  if (current) $('#yt').href = `https://youtu.be/${current.id}?t=${Math.floor(shown)}`
+  for (const [canvas, aspect] of previews) drawCrop(canvas, aspect)
+}
+
+if (hasFrameCallback) {
+  const onFrame = (_, meta) => {
+    shown = meta.mediaTime
+    if (!video.seeking) target = null
+    refresh()
+    video.requestVideoFrameCallback(onFrame)
+  }
+  video.requestVideoFrameCallback(onFrame)
+} else {
+  for (const ev of ['loadeddata', 'seeked', 'timeupdate']) video.addEventListener(ev, () => {
+    shown = video.currentTime
+    if (!video.seeking) target = null
+    refresh()
+  })
+}
+
+// lands in the middle of the frame's display time, so rounding never shows its neighbour
+function seekFrame(n) {
+  n = Math.max(0, Math.min(frames - 1, n))
+  target = n
+  video.currentTime = Math.min((n + 0.5) / fps, video.duration || Infinity)
+}
+
+function step(d) {
+  if (!current?.downloaded || !video.videoWidth) return
+  video.pause()
+  seekFrame((target ?? frameNow()) + d)
+}
+
+function togglePlay() {
+  if (!current?.downloaded) return
+  if (video.paused) { target = null; video.play() } else video.pause()
+}
+
+async function save() {
+  if (!current?.downloaded || saving || !video.videoWidth) return
+  const v = current
+  saving = true
+  $('#save').disabled = true
+  status('Saving…')
+  try {
+    video.pause()
+    if (video.seeking) await new Promise(r => video.addEventListener('seeked', r, { once: true }))
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))
+    const n = frameNow(), t = shown
+    const canvas = document.createElement('canvas')
+    canvas.width = video.videoWidth
+    canvas.height = video.videoHeight
+    canvas.getContext('2d').drawImage(video, 0, 0)
+    const png = await new Promise(r => canvas.toBlob(r, 'image/png'))
+    await api(`/api/save/${v.id}?t=${t}&frame=${n}`, { method: 'POST', body: png, headers: { 'Content-Type': 'image/png' } })
+    v.pick = { time: t, frame: n }
+    v.local = true
+    version[v.id] = Date.now()
+    renderList()
+    if (current === v) {
+      showCurrent()
+      status(`Saved frame ${n} (${fmt(t)}) to public/thumbs/${v.id}-960.webp and -480.webp`, 'ok')
+    }
+    if ($('#advance').checked && current === v) move(1)
+  } catch (e) {
+    status(`Not saved: ${e.message}`, 'err')
+  } finally {
+    saving = false
+    $('#save').disabled = false
+  }
+}
+
+// ---- controls ----
+for (const b of document.querySelectorAll('[data-step]')) b.onclick = () => {
+  const s = b.dataset.step
+  step(s.endsWith('s') ? Math.round(fps) * Math.sign(parseFloat(s)) : +s)
+}
+// buttons never keep the focus, so Space and Enter always reach the shortcuts below
+for (const b of document.querySelectorAll('button')) b.addEventListener('mousedown', e => e.preventDefault())
+$('#play').onclick = togglePlay
+video.addEventListener('play', () => { $('#play').textContent = 'Pause' })
+video.addEventListener('pause', () => { $('#play').textContent = 'Play' })
+$('#save').onclick = save
+$('#rate').onchange = e => { video.playbackRate = video.defaultPlaybackRate = +e.target.value }
+scrub.addEventListener('pointerdown', () => { scrubbing = true; video.pause() })
+addEventListener('pointerup', () => { scrubbing = false })
+scrub.addEventListener('input', () => { video.pause(); seekFrame(+scrub.value) })
+$('#search').oninput = renderList
+$('#filter').onchange = renderList
+
+$('#download').onclick = async () => {
+  const v = current, btn = $('#download')
+  btn.disabled = true
+  status(`Downloading ${v.id}… (this can take a minute)`)
+  try {
+    await api(`/api/download/${v.id}`, { method: 'POST' })
+    v.downloaded = true
+    renderList()
+    if (current === v) select(v.id)
+  } catch (e) {
+    status(`Download failed: ${e.message}`, 'err')
+  } finally {
+    btn.disabled = false
+  }
+}
+
+addEventListener('keydown', e => {
+  if (e.target.closest('input[type=search], select, input[type=checkbox]') || e.ctrlKey || e.metaKey || e.altKey) return
+  const second = Math.round(fps)
+  switch (e.key) {
+    case 'ArrowRight': case '.': step(e.shiftKey ? second : 1); break
+    case 'ArrowLeft': case ',': step(e.shiftKey ? -second : -1); break
+    case ' ': togglePlay(); break
+    case 'Enter': save(); break
+    case 'ArrowDown': move(1); break
+    case 'ArrowUp': move(-1); break
+    default: return
+  }
+  e.preventDefault()
+})
+
+async function init() {
+  try { all = await api('/api/videos') } catch (e) { status(`Could not load the videos: ${e.message}`, 'err'); return }
+  renderList()
+  const fromHash = decodeURIComponent(location.hash.slice(1))
+  const first = all.find(v => v.id === fromHash) || all.find(v => v.downloaded && !v.pick) || all[0]
+  if (first) select(first.id)
+}
+addEventListener('hashchange', () => select(decodeURIComponent(location.hash.slice(1))))
+init()
+</script>
+</body>
+</html>

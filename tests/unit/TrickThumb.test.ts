@@ -77,6 +77,28 @@ describe('YtThumb', () => {
     expect(w.get('img').attributes('src')).toContain('/vi/def/hq2.jpg')
   })
 
+  it('shows the thumbnail set on YouTube when official, even with an extracted frame or a title-card frame', async () => {
+    const id = localThumbs[0]
+    const frames = thumbFrames as Record<string, unknown>
+    const saved = frames[id]
+    frames[id] = { frame: 'hq1', card: true }
+    const w = mount(YtThumb, { props: { videoId: id, alt: 'x', official: true } })
+    const img = w.get('img')
+    expect(img.attributes('src')).toBe(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`)
+    expect(img.attributes('srcset')).toBeUndefined()
+    expect(w.classes()).not.toContain('local')
+    expect(w.classes()).not.toContain('card')
+    if (saved) frames[id] = saved
+    else delete frames[id]
+  })
+
+  it('hides an official thumbnail that fails, leaving the empty box', async () => {
+    const w = mount(YtThumb, { props: { videoId: 'abc', alt: 'x', official: true } })
+    await w.get('img').trigger('error')
+    expect(w.find('img').exists()).toBe(false)
+    expect(w.find('.yt-thumb').exists()).toBe(true)
+  })
+
   it('keeps hq2 when the image is large enough', async () => {
     const w = mount(YtThumb, { props: { videoId: 'abc', alt: 'x' } })
     Object.defineProperty(w.get('img').element, 'naturalWidth', { value: 480 })

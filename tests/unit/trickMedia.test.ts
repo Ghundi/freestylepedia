@@ -24,8 +24,9 @@ describe('trickMedia', () => {
     }
     expect(hasLocalThumb('abc')).toBe(false)
   })
-  it('covers every released trick video', () => {
-    const ids = (tricks as { videoID: string[] }[]).flatMap(t => t.videoID).filter(id => id !== 'TMP')
+  it('covers the first video of every released trick', () => {
+    // the videos after the first (full tutorials) show the thumbnail set on YouTube instead
+    const ids = (tricks as { videoID: string[] }[]).map(t => t.videoID[0]).filter(id => id !== 'TMP')
     expect(ids.filter(id => !hasLocalThumb(id))).toEqual([])
   })
   it('builds the fallback thumbnail url', () => {

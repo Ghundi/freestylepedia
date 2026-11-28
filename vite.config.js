@@ -42,7 +42,8 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/(?:[^/]+\/)?(thumbs|icons|assets)\//, /^\/(?:[^/]+\/)?[^/]+\.[a-z0-9]+$/i],
         runtimeCaching: [{
           urlPattern: /\/thumbs\/.+\.webp$/,
-          handler: 'CacheFirst',
+          // a reselected thumbnail keeps its file name: show the cached one, fetch the new one for next time
+          handler: 'StaleWhileRevalidate',
           options: { cacheName: 'thumbs', expiration: { maxEntries: 300 } },
         }, {
           // YouTube frames for videos without an extracted thumbnail

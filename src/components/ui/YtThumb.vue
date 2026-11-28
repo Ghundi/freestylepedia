@@ -2,10 +2,12 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { frameThumbnailUrl, fallbackThumbnailUrl, hasLocalThumb, localThumbSrcset, localThumbUrl, thumbFrameInfo } from '../../scripts/trickMedia'
 
-const props = withDefaults(defineProps<{ videoId: string; alt: string; eager?: boolean; sizes?: string }>(), {
+const props = withDefaults(defineProps<{ videoId: string; alt: string; eager?: boolean; sizes?: string; official?: boolean }>(), {
   eager: false,
   // grid and rail cards; wide images (next-trick card, player poster) pass their own
   sizes: '(min-width: 900px) 260px, 45vw',
+  // the thumbnail the uploader set on YouTube instead of a frame from the video (the full tutorials)
+  official: false,
 })
 
 // YouTube answers a grey 120px-wide placeholder when hq2.jpg does not exist.
@@ -20,17 +22,20 @@ function onOnline() { if (useFallback.value || failed.value) reset() }
 onMounted(() => window.addEventListener('online', onOnline))
 onBeforeUnmount(() => window.removeEventListener('online', onOnline))
 
-// A frame extracted from the video when there is one; otherwise YouTube's picked frame, then its default.
-const local = computed(() => hasLocalThumb(props.videoId) && !useFallback.value)
+// The uploader's own thumbnail when asked for. Otherwise a frame extracted from the video when there is one;
+// otherwise YouTube's picked frame, then its default.
+const local = computed(() => !props.official && hasLocalThumb(props.videoId) && !useFallback.value)
 const src = computed(() =>
   local.value ? localThumbUrl(props.videoId)
-    : useFallback.value ? fallbackThumbnailUrl(props.videoId) : frameThumbnailUrl(props.videoId))
+    : useFallback.value || props.official ? fallbackThumbnailUrl(props.videoId) : frameThumbnailUrl(props.videoId))
 const srcset = computed(() => local.value ? localThumbSrcset(props.videoId) : undefined)
 
-const isCard = computed(() => !local.value && thumbFrameInfo(props.videoId).card)
+// a designed thumbnail is never inverted, even when the auto frames are title cards
+const isCard = computed(() => !local.value && !props.official && thumbFrameInfo(props.videoId).card)
 
 function onError() {
-  if (useFallback.value) failed.value = true
+  // the uploader's thumbnail is already the last thing to try
+  if (useFallback.value || props.official) failed.value = true
   else useFallback.value = true
 }
 function onLoad(e: Event) {

@@ -29,6 +29,7 @@ export function frameThumbnailUrl(videoId: string): string {
   return `https://i.ytimg.com/vi/${videoId}/${thumbFrameInfo(videoId).frame}.jpg`
 }
 
+/** The thumbnail the uploader set on YouTube (or YouTube's default pick): 4:3 with the 16:9 picture letterboxed. */
 export function fallbackThumbnailUrl(videoId: string): string {
   return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
 }

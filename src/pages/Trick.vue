@@ -150,7 +150,8 @@
                 :aria-current="id === selected ? 'true' : undefined"
                 @click="selected = id"
               >
-                <YtThumb :video-id="id" :alt="`${trick.title[0]} ${i + 1}/${trick.videoID.length}`" />
+                <!-- the videos after the first are the full tutorials: they keep the thumbnail set on YouTube -->
+                <YtThumb :video-id="id" :official="i > 0" :alt="`${trick.title[0]} ${i + 1}/${trick.videoID.length}`" />
               </button>
             </li>
           </ul>

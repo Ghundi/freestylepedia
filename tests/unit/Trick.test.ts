@@ -79,6 +79,16 @@ describe('Trick page', () => {
     expect(others.findAll('button.alt')).toHaveLength(3)
   })
 
+  it('shows the thumbnail set on YouTube for every video after the first', async () => {
+    const w = await mountAt('/en/trick/Hawk+Stop')
+    const srcs = w.get('.others').findAll('img').map(img => img.attributes('src'))
+    expect(srcs).toEqual([
+      'https://i.ytimg.com/vi/bbb/hq2.jpg',
+      'https://i.ytimg.com/vi/ccc/hqdefault.jpg',
+      'https://i.ytimg.com/vi/ddd/hqdefault.jpg',
+    ])
+  })
+
   it('drops requirement ids that match no trick from the "learn first" rail', async () => {
     const w = await mountAt('/en/trick/Hawk+Stop')
     const rail = w.findAll('.rail').find(r => r.text().includes(en.trick.before))!
