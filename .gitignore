@@ -9,5 +9,7 @@
 /dataSources/
 /dataSources.local.xml
 /node_modules/
+# build output (npm run build)
+/dist/
 # videos downloaded by scripts/thumb-picker
 /scripts/thumb-picker/videos/

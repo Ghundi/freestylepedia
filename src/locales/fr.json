@@ -180,5 +180,11 @@
     "native": "Partager…",
     "copyFailed": "Copie impossible : sélectionne le lien et copie-le à la main"
   },
-  "skipToContent": "Aller au contenu"
+  "skipToContent": "Aller au contenu",
+  "seo": {
+    "siteDescription": "Apprends les figures de l’ice freestyle et découvre comment elles s’enchaînent. Le site de la série YouTube Freestylepedia de Blackbird Ice Freestyle.",
+    "trickDescription": "{name} ({category}, niveau {level}) : apprends cette figure d’ice freestyle avec un tutoriel vidéo, et découvre ce qu’il faut maîtriser avant et les figures proches.",
+    "alsoKnownAs": "Aussi appelée {names}.",
+    "watchVideo": "Voir le tutoriel sur YouTube"
+  }
 }

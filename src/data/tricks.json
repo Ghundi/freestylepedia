@@ -127,7 +127,7 @@
     "releaseDate": "2019-02-22",
     "videoID": ["A7Q907vPMuQ", "N5q2P-syZIc", "vW-KqolxQqo", "Ps1RDZqsdXU", "v5DoCvhV9UQ"],
     "requirements": [],
-    "connections": []
+    "connections": ["trick0013", "trick0029"]
   },
   {
     "trickID": "trick0014",
@@ -156,7 +156,7 @@
     "category": "Acrobatic",
     "releaseDate": "2024-01-26",
     "videoID": ["hXUuTnMaTio", "gfNIkS6wuBc"],
-    "requirements": [],
+    "requirements": ["trick0069"],
     "connections": []
   },
   {
@@ -287,7 +287,7 @@
     "releaseDate": "2020-12-11",
     "videoID": ["xVT7LnWchhc", "s4Nk4_gXOfs", "wm6CCK5x9vU"],
     "requirements": ["trick0013"],
-    "connections": []
+    "connections": ["trick0013"]
   },
   {
     "trickID": "trick0030",
@@ -816,8 +816,8 @@
     "category": "Ground",
     "releaseDate": "2026-11-11",
     "videoID": ["8qFxIa06wEA"],
-    "requirements": [""],
-    "connections": [""]
+    "requirements": [],
+    "connections": []
   },
   {
     "trickID": "trick0083",

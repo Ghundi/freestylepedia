@@ -284,7 +284,6 @@ export const useTrickStore = defineStore('trickStore', {
         getTrickTreeGraph(orientation: string): Graph {
             // generate base graph
             let graph = [{name: "root", children: []} as TrickNode];
-            let visitedIDs: Array<string> = [];
             let i = 0;
 
             let tricks = null;
@@ -306,32 +305,40 @@ export const useTrickStore = defineStore('trickStore', {
                 }
                 return 0;       // a and b are equal
             });
-            while (visitedIDs.length <= tricks.length) {
-                if(!visitedIDs.includes(tricks[i].trickID)) {
-                    // check if requirements exist
-                    if(tricks[i].requirements.length > 0) {
-                        for (let j = 0; j < tricks[i].requirements.length; j++) {
-                            try {
-                                const parent = graphSearch(this.getTrickByID(tricks[i].requirements[j])!.title[0], graph[0]);
-                                if(parent != null) {
-                                    parent.children.push(trickToNode(tricks[i]));
-                                    visitedIDs.push(tricks[i].trickID);
-                                }
-                            }
-                            catch (e) {
-                                console.log(`${tricks[i].requirements[j]} not found`)
-                                visitedIDs.push(tricks[i].trickID);
+            // A trick goes under each of its requirements already in the tree, so it waits until one is placed.
+            // `placed` is a set: a trick under two requirements counts once. (A list counted it twice, which
+            // ended the loop early and left the last tricks out of the tree.)
+            const placed = new Set<string>();
+            let passedOver = 0; // tricks looked at since one was last placed
+            while (placed.size < tricks.length && passedOver < tricks.length) {
+                const trick = tricks[i];
+                const before = placed.size;
+                if (!placed.has(trick.trickID)) {
+                    // a requirement not released yet (or a wrong id) does not count
+                    const requirements = trick.requirements
+                        .map(id => this.getTrickByID(id))
+                        .filter((t): t is Trick => t !== null);
+                    if (requirements.length > 0) {
+                        for (const requirement of requirements) {
+                            const parent = graphSearch(requirement.title[0], graph[0]);
+                            if (parent != null) {
+                                parent.children.push(trickToNode(trick));
+                                placed.add(trick.trickID);
                             }
                         }
                     }
                     // start new subtree
                     else {
-                        // decide if left or right
-                        graph[0].children.push(trickToNode(tricks[i], 2));
-                        visitedIDs.push(tricks[i].trickID);
+                        graph[0].children.push(trickToNode(trick, 2));
+                        placed.add(trick.trickID);
                     }
                 }
-                i = (i + 1) % tricks.length;tricks
+                passedOver = placed.size > before ? 0 : passedOver + 1;
+                i = (i + 1) % tricks.length;
+            }
+            // tricks whose requirements wait on each other never get a parent: they start a subtree rather than go missing
+            for (const trick of tricks) {
+                if (!placed.has(trick.trickID)) graph[0].children.push(trickToNode(trick, 2));
             }
 
             // calculate tree widths and height

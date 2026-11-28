@@ -180,5 +180,11 @@
     "native": "Share…",
     "copyFailed": "Could not copy: select the link and copy it by hand"
   },
-  "skipToContent": "Skip to content"
+  "skipToContent": "Skip to content",
+  "seo": {
+    "siteDescription": "Learn ice freestyle skating tricks and moves, and see how they connect. The site of the Freestylepedia YouTube series by Blackbird Ice Freestyle.",
+    "trickDescription": "{name} ({category}, level {level}): learn this ice freestyle skating trick with a video tutorial, and see what to learn first and which tricks are related.",
+    "alsoKnownAs": "Also known as {names}.",
+    "watchVideo": "Watch the tutorial on YouTube"
+  }
 }

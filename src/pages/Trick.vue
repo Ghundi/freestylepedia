@@ -48,11 +48,18 @@
   // href carries the folder the site is served from, if any
   const shareUrl = computed(() => window.location.origin + router.resolve(route.path).href)
 
+  // the same text as the page's meta description written at build time (scripts/prerender.mjs)
+  const description = computed(() => {
+    if (!trick) return ''
+    const text = t('seo.trickDescription', { name: trick.title[0], category: t('categories.' + trick.category), level: trick.difficulty })
+    return aliases.value.length ? `${text} ${t('seo.alsoKnownAs', { names: aliases.value.join(', ') })}` : text
+  })
+
   const jsonLd = computed(() => trick && JSON.stringify({
     "@context": "https://schema.org",
     "@type": "VideoObject",
     "name": trick.title[0],
-    "description": "Learn how to do " + trick.title[0],
+    "description": description.value,
     "thumbnailUrl": fallbackThumbnailUrl(trick.videoID[0]),
     "embedUrl": embedUrl(trick.videoID[0], { autoplay: false }),
     "uploadDate": trick.releaseDate.toISOString().slice(0, 10),

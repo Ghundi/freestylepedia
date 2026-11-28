@@ -180,5 +180,11 @@
     "native": "Teilen…",
     "copyFailed": "Kopieren nicht möglich: Markiere den Link und kopiere ihn von Hand"
   },
-  "skipToContent": "Zum Inhalt springen"
+  "skipToContent": "Zum Inhalt springen",
+  "seo": {
+    "siteDescription": "Lerne Tricks und Moves im Ice Freestyle Skating und sieh, wie sie zusammenhängen. Die Seite zur YouTube-Serie Freestylepedia von Blackbird Ice Freestyle.",
+    "trickDescription": "{name} ({category}, Level {level}): Lerne diesen Ice-Freestyle-Trick mit einem Video-Tutorial und sieh, was du vorher lernen solltest und welche Tricks ähnlich sind.",
+    "alsoKnownAs": "Auch bekannt als {names}.",
+    "watchVideo": "Tutorial auf YouTube ansehen"
+  }
 }

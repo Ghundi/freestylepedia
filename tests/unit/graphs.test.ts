@@ -13,6 +13,9 @@ describe.each(['Portrait', 'Landscape'])('graphs in %s', (orientation) => {
     const ids = nodes.map(n => n.id)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids.filter(id => id.startsWith('Difficulty '))).toHaveLength(5)
+    // a trick whose requirement can't be found used to be dropped from the tree without a word
+    const missing = useTrickStore().tricks.map(t => t.title[0]).filter(name => !ids.includes(name))
+    expect(missing).toEqual([])
   })
 
   it('draws every node of the Category Tree once', () => {

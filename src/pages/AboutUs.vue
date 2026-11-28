@@ -7,7 +7,7 @@ import { useThemeMode } from '@/scripts/theme'
 import blackbirdLight from '@/assets/blackbirdIcon.png'
 import blackbirdDark from '@/assets/blackbirdIconInverted.png'
 import misgLight from '@/assets/MISG-white-Icon.png'
-import misgDark from '@/assets/MISG-Icon.png'
+import misgDark from '@/assets/MISG-Icon.webp'
 
 const { t } = useI18n()
 const { resolved } = useThemeMode()

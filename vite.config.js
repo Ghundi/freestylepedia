@@ -10,6 +10,7 @@ import fs from 'fs';
 
 import { resolve, dirname } from "node:path";
 import VueI18nPlugin from "@intlify/unplugin-vue-i18n/vite";
+import { prerender } from './scripts/prerender.mjs';
 
 
 export default defineConfig({
@@ -36,7 +37,9 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webp}'],
         // the 480px thumbnails (about 1.7 MB) come with the install so the list has pictures offline;
         // the 960px ones are cached as they are seen
-        globIgnores: ['thumbs/*-960.webp'],
+        // the prerendered pages (en/trick/Brush/index.html…) are for crawlers: the installed app uses its own shell.
+        // They are written after the service worker anyway (scripts/prerender.mjs runs last); this keeps it that way.
+        globIgnores: ['thumbs/*-960.webp', '*/**/*.html'],
         // files that are not app pages keep their own response instead of the app shell
         // (at the root, or under the one folder the site may be served from)
         navigateFallbackDenylist: [/^\/(?:[^/]+\/)?(thumbs|icons|assets)\//, /^\/(?:[^/]+\/)?[^/]+\.[a-z0-9]+$/i],
@@ -125,7 +128,9 @@ export default defineConfig({
           },
         ]
       }
-    })
+    }),
+    // a static page per route and language, and sitemap.xml, so search engines and link previews see the content
+    prerender(),
   ],
   resolve: {
     alias: {

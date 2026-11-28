@@ -180,5 +180,11 @@
     "native": "Udostępnij…",
     "copyFailed": "Nie udało się skopiować: zaznacz link i skopiuj go ręcznie"
   },
-  "skipToContent": "Przejdź do treści"
+  "skipToContent": "Przejdź do treści",
+  "seo": {
+    "siteDescription": "Ucz się trików ice freestyle i zobacz, jak się ze sobą łączą. Strona serii Freestylepedia na YouTube od Blackbird Ice Freestyle.",
+    "trickDescription": "{name} ({category}, poziom {level}): naucz się tego triku ice freestyle z filmu instruktażowego i zobacz, czego nauczyć się najpierw i jakie triki są powiązane.",
+    "alsoKnownAs": "Znany również jako {names}.",
+    "watchVideo": "Obejrzyj poradnik na YouTube"
+  }
 }

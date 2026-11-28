@@ -180,5 +180,11 @@
     "native": "共有…",
     "copyFailed": "コピーできませんでした。リンクを選択して手動でコピーしてください"
   },
-  "skipToContent": "本文へ移動"
+  "skipToContent": "本文へ移動",
+  "seo": {
+    "siteDescription": "アイスフリースタイルのトリックを学び、トリック同士のつながりを確認しよう。Blackbird Ice Freestyle による YouTube シリーズ「Freestylepedia」のサイトです。",
+    "trickDescription": "{name}（{category}・レベル{level}）：動画チュートリアルでこのアイスフリースタイルのトリックを学び、先に覚えることや関連トリックを確認しよう。",
+    "alsoKnownAs": "別名：{names}。",
+    "watchVideo": "YouTubeでチュートリアルを見る"
+  }
 }
