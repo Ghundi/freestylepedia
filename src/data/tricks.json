@@ -107,7 +107,7 @@
     "releaseDate": "2021-10-22",
     "videoID": ["K7mM-kyIfLw"],
     "requirements": ["trick0010"],
-    "connections": ["trick0045"]
+    "connections": ["trick0045", "trick0014"]
   },
   {
     "trickID": "trick0012",
@@ -136,7 +136,7 @@
     "category": "Hydroblading",
     "releaseDate": "2021-11-06",
     "videoID": ["3B9rCmLAfpg"],
-    "requirements": ["trick0011"],
+    "requirements": ["trick0010", "trick0011"],
     "connections": ["trick0010", "trick0011"]
   },
   {
@@ -816,8 +816,8 @@
     "category": "Ground",
     "releaseDate": "2026-11-11",
     "videoID": ["8qFxIa06wEA"],
-    "requirements": ["trick0013"],
-    "connections": ["trick0013"]
+    "requirements": [""],
+    "connections": [""]
   },
   {
     "trickID": "trick0083",
