@@ -243,7 +243,9 @@ export function prerender({ origin = process.env.SITE_ORIGIN ?? SITE_ORIGIN } = 
     closeBundle: {
       sequential: true,
       order: 'post',
-      handler() {
+      handler(error) {
+        // a failed build has no index.html to start from: let its own error show
+        if (error) return
         if (!base.startsWith('/')) {
           this.warn(`no pages prerendered: base "${base}" is relative, the pages need an absolute one`)
           return

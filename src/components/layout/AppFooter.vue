@@ -40,12 +40,12 @@ const social = [
       <ul class="row">
         <li>
           <a href="https://www.youtube.com/@BlackbirdIceFreestyle" target="_blank" rel="noopener">
-            <img class="logo" :src="dark ? blackbirdLight : blackbirdDark" alt="Blackbird Logo" width="44" height="44">
+            <img class="logo" :src="dark ? blackbirdLight : blackbirdDark" alt="Blackbird Logo" width="44" height="44" loading="lazy">
           </a>
         </li>
         <li>
           <a href="https://www.instagram.com/mainziceskategroup/" target="_blank" rel="noopener">
-            <img class="logo" :src="dark ? misgLight : misgDark" alt="MISG Logo" width="44" height="44">
+            <img class="logo" :src="dark ? misgLight : misgDark" alt="MISG Logo" width="44" height="44" loading="lazy">
           </a>
         </li>
       </ul>
@@ -53,7 +53,8 @@ const social = [
       <ul class="row">
         <li v-for="(team, i) in supporters" :key="i">
           <a :href="team.link" target="_blank" rel="noopener">
-            <img class="logo logo--supporter" :src="team.imgSrc" :alt="team.name" width="44" height="44">
+            <!-- the footer is below the fold: its logos load once it comes near the screen -->
+            <img class="logo logo--supporter" :src="team.imgSrc" :alt="team.name" width="44" height="44" loading="lazy">
           </a>
         </li>
       </ul>

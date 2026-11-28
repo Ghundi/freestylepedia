@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -36,10 +36,15 @@ async function mountTree(active: 'TrickTree' | 'CategoryTree') {
   useTrickStore().loadTricks()
   const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
   return mount(TreePage, {
-    props: { active, edges: [], description: en.trickTree.description },
-    global: { plugins: [router, i18n, pinia] },
+    props: { active, nodes: [], edges: [], extent: [[0, 0], [100, 100]], description: en.trickTree.description },
+    // Vue Flow needs ResizeObserver, which jsdom lacks; these tests are about the page around it
+    global: { plugins: [router, i18n, pinia], stubs: { VueFlow: true } },
   })
 }
+
+// the graph and its controls are loaded only on wide screens, after the page has mounted
+const graphShown = (w: Awaited<ReturnType<typeof mountTree>>) =>
+  vi.waitFor(() => expect(w.find('.controls').exists()).toBe(true), { timeout: 5000 })
 
 describe('TreePage', () => {
   HTMLDialogElement.prototype.showModal = vi.fn()
@@ -56,6 +61,7 @@ describe('TreePage', () => {
   it('offers zoom in, zoom out and fit controls with accessible names', async () => {
     stubWide(true)
     const w = await mountTree('TrickTree')
+    await graphShown(w)
     const labels = w.findAll('.controls button').map(b => b.attributes('aria-label'))
     expect(labels).toEqual([en.paths.zoomIn, en.paths.zoomOut, en.paths.fit])
   })
@@ -65,8 +71,18 @@ describe('TreePage', () => {
     const labels = w.findAll('[role="radio"], [role="tab"], button').filter(b => [en.paths.byCategory, en.paths.byLevel].includes(b.text())).map(b => b.text())
     expect(labels).toEqual([en.paths.byCategory, en.paths.byLevel])
   })
-  it.each([['CategoryTree', 'category'], ['TrickTree', 'level']] as const)('shows the %s list on a phone', async (active, mode) => {
+  it('passes the graph and its view to the graph component', async () => {
+    stubWide(true)
+    const w = await mountTree('CategoryTree')
+    await graphShown(w)
+    const flow = w.findComponent({ name: 'VueFlow' })
+    expect(flow.props('id')).toBe('CategoryTree')
+    expect(flow.props('translateExtent')).toEqual([[0, 0], [100, 100]])
+  })
+  it.each([['CategoryTree', 'category'], ['TrickTree', 'level']] as const)('shows the %s list on a phone, without the graph', async (active, mode) => {
     const w = await mountTree(active)
+    await flushPromises()
+    expect(w.find('.zone').exists()).toBe(false)
     expect(w.find('.controls').exists()).toBe(false)
     expect(w.findComponent(PathList).props('mode')).toBe(mode)
     expect(w.text()).toContain(en.paths.hint)

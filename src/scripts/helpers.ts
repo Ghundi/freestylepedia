@@ -1,7 +1,8 @@
 //helpers
 import {useCategoryStore, useCurSearchStore, useMarkedStore, useMasteredStore, useSelCategoryStore, useSelDifficultyStore, useTodoStore} from "@/scripts/store";
 import { TrickNode, Trick } from "@/scripts/trickStore";
-import { Position, Node } from '@vue-flow/core'
+// types only: a value import from Vue Flow would pull the whole graph library into the first page load
+import type { Position, Node } from '@vue-flow/core'
 
 export function list2Trick(list: Array<any>): Trick {
     return Object({
@@ -20,19 +21,11 @@ export function getOrientation(): string {
   return window.innerWidth > window.innerHeight ? "Landscape" : "Portrait";
 }
 
+// the values of Vue Flow's Position enum, by orientation 0–3; anything else is Top
+const POSITIONS = ['top', 'right', 'bottom', 'left'] as Position[]
+
 export function getPosition(orientation: number): Position {
-  switch (orientation) {
-    case 0:
-      return Position.Top;
-    case 1:
-      return Position.Right;
-    case 2:
-      return Position.Bottom;
-    case 3:
-      return Position.Left;
-    default:
-    return Position.Top;
-  }
+  return POSITIONS[orientation] ?? POSITIONS[0]
 }
 
 export function strToUrl(str: string): string {

@@ -14,6 +14,11 @@ import { prerender } from './scripts/prerender.mjs';
 
 
 export default defineConfig({
+  build: {
+    // Small images stay separate files instead of base64 inside the JavaScript, where they barely
+    // compress and load before anything shows (the footer's supporter logos were 27 KB of it).
+    assetsInlineLimit: 0,
+  },
   plugins: [
     vue(),
     viteStaticCopy({
@@ -26,7 +31,9 @@ export default defineConfig({
     }),
     VueI18nPlugin({
       include: resolve(dirname(fileURLToPath(import.meta.url)), './src/locales/**'),
-      strictMessage: false
+      strictMessage: false,
+      // every message is compiled here at build time, so the browser never needs the compiler (about 16 KB)
+      dropMessageCompiler: true
     }),
     VitePWA({
       devOptions: {
