@@ -1,5 +1,7 @@
 # Freestylepedia
 
+[![CI](https://github.com/Ghundi/freestylepedia/actions/workflows/ci.yml/badge.svg)](https://github.com/Ghundi/freestylepedia/actions/workflows/ci.yml)
+
 You can visit the website **[here](https://freestylepedia.org)**.
 If you have any suggestions please feel free to contact us.
 
