@@ -1,5 +1,5 @@
 //helpers
-import {useCategoryStore, useCurSearchStore, useMarkedStore, useMasteredStore, useSelCategoryStore, useSelDifficultyStore, useTodoStore} from "@/scripts/store";
+import {useCategoryStore, useCurSearchStore, useIrrelevantStore, useMarkedStore, useMasteredStore, useSelCategoryStore, useSelDifficultyStore, useTodoStore} from "@/scripts/store";
 import { TrickNode, Trick } from "@/scripts/trickStore";
 // types only: a value import from Vue Flow would pull the whole graph library into the first page load
 import type { Position, Node } from '@vue-flow/core'
@@ -91,6 +91,7 @@ export function getFilteredTricks(tricks: Array<Trick>): Array<Trick> {
             const markedStore = useMarkedStore();
             const masteredStore = useMasteredStore();
             const todoStore = useTodoStore();
+            const irrelevantStore = useIrrelevantStore();
 
             const filtered = [];
             try{
@@ -105,11 +106,10 @@ export function getFilteredTricks(tricks: Array<Trick>): Array<Trick> {
                                 if( (markedStore.selMarkers.includes('mastered') && masteredStore.isMastered(tricks[i]))
                                     || (markedStore.selMarkers.includes('non-mastered') && !masteredStore.isMastered(tricks[i]))
                                 ) {
-                                    // console.log(tricks.find((val, i) => val.title.includes("Hockey Stop")))
-                                    // if selected todo matches
+                                    // todo and irrelevant narrow the list to those marks; with neither picked, any trick passes
                                     if( (markedStore.selMarkers.includes('todo') && todoStore.isOnTodo(tricks[i]))
                                         || (!markedStore.selMarkers.includes('todo') && !markedStore.selMarkers.includes('irrelevant'))
-                                        || (markedStore.selMarkers.includes('irrelevant') && !todoStore.isOnTodo(tricks[i]))) 
+                                        || (markedStore.selMarkers.includes('irrelevant') && irrelevantStore.isIrrelevant(tricks[i]))) 
                                     {
                                         filtered.push(tricks[i]);
                                     }

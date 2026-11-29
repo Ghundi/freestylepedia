@@ -93,7 +93,7 @@
     "mastered": "Opanowane",
     "non-mastered": "Nieopanowane",
     "todo": "Todo",
-    "irrelevant": "nieistotność"
+    "irrelevant": "Nie dla mnie"
   },
   "error": {
     "noResults": "Nie znaleźliśmy żadnych trików",
@@ -112,6 +112,7 @@
     "transferProgress": "Postęp transferu",
     "transferInfo": "Wklej skopiowany adres URL z schowka na nowym urządzeniu",
     "summary": "Opanowane: {n} z {total}",
+    "irrelevantNote": "Nie wliczone („Nie dla mnie”): {n}",
     "empty": "Oznacz pierwsze triki jako opanowane, aby śledzić swój postęp.",
     "byCategory": "Według kategorii",
     "browse": "Przeglądaj triki",
@@ -170,6 +171,7 @@
   "trick": {
     "todo": "Todo",
     "mastered": "Opanowane",
+    "irrelevant": "Nie dla mnie",
     "before": "Najpierw naucz się",
     "related": "Powiązane triki"
   },

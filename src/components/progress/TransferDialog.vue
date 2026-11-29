@@ -5,12 +5,13 @@ import { mdiCheck, mdiContentCopy, mdiSwapHorizontal } from '@mdi/js'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import Qrcode from '@/components/qrcode.vue'
-import { useMasteredStore, useTodoStore } from '@/scripts/store'
+import { useIrrelevantStore, useMasteredStore, useTodoStore } from '@/scripts/store'
 import { useCopy } from '@/scripts/useCopy'
 
 const { t, locale } = useI18n()
 const mastered = useMasteredStore()
 const todo = useTodoStore()
+const irrelevant = useIrrelevantStore()
 
 const open = ref(false)
 const url = ref('')
@@ -18,7 +19,10 @@ const { copied, failed, copy, reset } = useCopy(() => url.value)
 
 async function show() {
   // Built on click: the lists change while the page is open.
+  // not-interested marks only when there are some, so the QR code stays as small as before for everyone else
+  const skipped = irrelevant.getHash()
   url.value = `${location.origin}${import.meta.env.BASE_URL}${locale.value}/?todo=${todo.getHash()}&mastered=${mastered.getHash()}`
+    + (skipped ? `&irrelevant=${skipped}` : '')
   reset()
   open.value = true
   await copy()

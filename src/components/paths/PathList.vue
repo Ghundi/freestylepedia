@@ -17,7 +17,7 @@ import TrickStatus from './TrickStatus.vue'
 import { categoryRows, levelRows, type PathRow } from '../../scripts/paths'
 import { useTrickStore, type Trick } from '../../scripts/trickStore'
 import { useCategoryStore } from '../../scripts/store'
-import { useMasteredStore } from '../../scripts/store'
+import { useIrrelevantStore, useMasteredStore } from '../../scripts/store'
 
 const props = defineProps<{ mode: 'category' | 'level' }>()
 const emit = defineEmits<{ open: [trick: Trick] }>()
@@ -26,6 +26,7 @@ const { t, locale } = useI18n()
 const trickStore = useTrickStore()
 const categoryStore = useCategoryStore()
 const mastered = useMasteredStore()
+const irrelevant = useIrrelevantStore()
 
 interface Group { key: string; label: string; color: string | null; rows: PathRow[] }
 
@@ -52,6 +53,8 @@ function toggleGroup(key: string) {
 }
 
 const doneCount = (g: Group) => g.rows.filter(r => mastered.isMastered(r.trick)).length
+// tricks the user is not interested in stay in the list but not in the count
+const countedTotal = (g: Group) => g.rows.filter(r => !irrelevant.isIrrelevant(r.trick)).length
 const name = (trick: Trick) => trickStore.getLocalTrickTitles(trick, locale.value)[0] ?? trick.title[0]
 </script>
 
@@ -63,7 +66,7 @@ const name = (trick: Trick) => trickStore.getLocalTrickTitles(trick, locale.valu
           <span v-if="g.color" class="dot dot--lg" :style="{ background: g.color }" aria-hidden="true"></span>
           {{ g.label }}
         </span>
-        <span class="gc" aria-hidden="true">{{ doneCount(g) }}/{{ g.rows.length }}</span><span class="sr-only">{{ t('paths.countLabel', { done: doneCount(g), total: g.rows.length }) }}</span>
+        <span class="gc" aria-hidden="true">{{ doneCount(g) }}/{{ countedTotal(g) }}</span><span class="sr-only">{{ t('paths.countLabel', { done: doneCount(g), total: countedTotal(g) }) }}</span>
         <AppIcon :path="mdiChevronRight" :size="20" class="car" :class="{ open: isOpen(g.key) }" />
       </button></h2>
       <ul v-if="isOpen(g.key)" class="rows">

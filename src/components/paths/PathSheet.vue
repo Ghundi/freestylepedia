@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   mdiArrowDown, mdiBookmark, mdiBookmarkOutline, mdiCheckCircle, mdiCheckCircleOutline, mdiChevronRight,
+  mdiEyeOff, mdiEyeOffOutline,
 } from '@mdi/js'
 import AppDialog from '../ui/AppDialog.vue'
 import AppButton from '../ui/AppButton.vue'
@@ -12,7 +13,7 @@ import TrickStatus from './TrickStatus.vue'
 import { trickPath } from '../../scripts/paths'
 import { strToUrl } from '../../scripts/helpers'
 import { useTrickStore, type Trick } from '../../scripts/trickStore'
-import { useCategoryStore, useMasteredStore, useTodoStore } from '../../scripts/store'
+import { useCategoryStore, useIrrelevantStore, useMasteredStore, useTodoStore } from '../../scripts/store'
 
 const props = defineProps<{ trick: Trick | null }>()
 const emit = defineEmits<{ 'update:trick': [trick: Trick | null] }>()
@@ -22,6 +23,7 @@ const trickStore = useTrickStore()
 const categoryStore = useCategoryStore()
 const masteredStore = useMasteredStore()
 const todoStore = useTodoStore()
+const irrelevantStore = useIrrelevantStore()
 
 const path = computed(() => props.trick ? trickPath(trickStore.tricks, props.trick) : { before: [], after: [] })
 const name = (trick: Trick) => trickStore.getLocalTrickTitles(trick, locale.value)[0] ?? trick.title[0]
@@ -83,6 +85,13 @@ watch(() => props.trick, async (now, before) => {
           :icon="masteredStore.isMastered(trick) ? mdiCheckCircle : mdiCheckCircleOutline"
           @click="masteredStore.toggle(trick)"
         >{{ t('trick.mastered') }}</AppButton>
+        <AppButton
+          class="not-interested"
+          variant="ghost"
+          :pressed="irrelevantStore.isIrrelevant(trick)"
+          :icon="irrelevantStore.isIrrelevant(trick) ? mdiEyeOff : mdiEyeOffOutline"
+          @click="irrelevantStore.toggle(trick)"
+        >{{ t('trick.irrelevant') }}</AppButton>
       </div>
 
       <AppIcon :path="mdiArrowDown" :size="24" class="arrow" />
@@ -135,5 +144,8 @@ watch(() => props.trick, async (now, before) => {
 .th { width: 96px; height: 60px; border-radius: var(--radius-s); overflow: hidden; background: var(--surface-2); flex: none; }
 .marks { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-3); }
 .mark { min-height: 48px; padding-inline: var(--space-3); white-space: nowrap; }
+/* "not interested" is the quieter choice: its own row, and no accent when on */
+.not-interested { grid-column: 1 / -1; color: var(--text-muted); font-weight: 500; }
+.not-interested[aria-pressed='true'] { background: var(--surface-2); border-color: var(--line); color: var(--text); }
 .open { display: flex; width: 100%; min-height: 48px; margin-top: var(--space-3); }
 </style>

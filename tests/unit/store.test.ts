@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
-import { normalizeIds, useMasteredStore, useTodoStore } from '../../src/scripts/store'
+import { getFilteredTricks } from '../../src/scripts/helpers'
+import { normalizeIds, useIrrelevantStore, useMarkedStore, useMasteredStore, useTodoStore } from '../../src/scripts/store'
 import type { Trick } from '../../src/scripts/trickStore'
 
 // Ids saved before 2026-08-22 (commit 8e29521) carry the old "trick" prefix.
@@ -10,6 +11,7 @@ const trick = (trickID: string) => ({ trickID, title: ['T' + trickID] }) as unkn
 const stores = [
   ['todo', useTodoStore],
   ['mastered', useMasteredStore],
+  ['irrelevant', useIrrelevantStore],
 ] as const
 
 describe.each(stores)('%s store with legacy ids', (key, useStore) => {
@@ -141,5 +143,69 @@ describe('saved progress that disagrees with itself', () => {
     localStorage.setItem('mastered', JSON.stringify(['0001', 'abc', '12']))
     setActivePinia(createPinia())
     expect(useMasteredStore().getHash()).toBe('0001')
+  })
+})
+
+describe('marking a trick as not interested', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+  })
+
+  it('takes it off the todo and mastered lists', () => {
+    const todo = useTodoStore()
+    const mastered = useMasteredStore()
+    const irrelevant = useIrrelevantStore()
+    todo.toggle(trick('0001'))
+    mastered.toggle(trick('0002'))
+    irrelevant.toggle(trick('0001'))
+    irrelevant.toggle(trick('0002'))
+    expect(irrelevant.list).toEqual(['0001', '0002'])
+    expect(todo.list).toEqual([])
+    expect(mastered.list).toEqual([])
+  })
+
+  it('is undone by putting the trick on the todo list or mastering it', () => {
+    const irrelevant = useIrrelevantStore()
+    irrelevant.toggle(trick('0001'))
+    irrelevant.toggle(trick('0002'))
+    useTodoStore().toggle(trick('0001'))
+    useMasteredStore().toggle(trick('0002'))
+    expect(irrelevant.list).toEqual([])
+    expect(irrelevant.isIrrelevant(trick('0001'))).toBe(false)
+  })
+
+  it('counts a trick saved as both mastered or to-do and not interested as mastered or to-do', () => {
+    localStorage.setItem('mastered', JSON.stringify(['0001']))
+    localStorage.setItem('todo', JSON.stringify(['0002']))
+    localStorage.setItem('irrelevant', JSON.stringify(['0001', '0002', '0003']))
+    setActivePinia(createPinia())
+    expect(useIrrelevantStore().list).toEqual(['0003'])
+  })
+})
+
+describe('the "not interested" status filter', () => {
+  const t = (trickID: string) => ({ trickID, title: ['T' + trickID], difficulty: 1, category: 'stop', connections: [], requirements: [] }) as unknown as Trick
+  const all = [t('0001'), t('0002'), t('0003')]
+
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+    useTodoStore().toggle(all[0])
+    useIrrelevantStore().toggle(all[1])
+  })
+
+  it('shows every trick, the ones not interested in included, by default', () => {
+    expect(getFilteredTricks(all).map(x => x.trickID)).toEqual(['0001', '0002', '0003'])
+  })
+
+  it('shows only the tricks marked not interested when picked', () => {
+    useMarkedStore().update(['mastered', 'non-mastered', 'irrelevant'])
+    expect(getFilteredTricks(all).map(x => x.trickID)).toEqual(['0002'])
+  })
+
+  it('shows to-do and not-interested tricks when both are picked', () => {
+    useMarkedStore().update(['mastered', 'non-mastered', 'todo', 'irrelevant'])
+    expect(getFilteredTricks(all).map(x => x.trickID)).toEqual(['0001', '0002'])
   })
 })

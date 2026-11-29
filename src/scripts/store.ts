@@ -96,9 +96,8 @@ export const useTodoStore = defineStore('Todo', () => {
         else {
             // back on the list to learn again: no longer mastered
             list.value.push(trick.trickID)
-            const mastered = useMasteredStore().list
-            const at = mastered.indexOf(trick.trickID)
-            if (at > -1) mastered.splice(at, 1)
+            useMasteredStore().remove(trick)
+            useIrrelevantStore().remove(trick)
         }
     }
 
@@ -144,14 +143,20 @@ export const useMarkedStore = defineStore('marked', {
 export const useMasteredStore = defineStore('Mastered', () => {
   const { list, loadHash, getHash } = usePersistedIds('mastered')
 
-  // A trick marked mastered leaves the todo list.
+  // A trick marked mastered leaves the todo and not-interested lists.
   function toggle(trick: Trick): void {
     const idx = list.value.indexOf(trick.trickID)
     if (idx > -1) list.value.splice(idx, 1)
     else {
       list.value.push(trick.trickID)
       useTodoStore().remove(trick)
+      useIrrelevantStore().remove(trick)
     }
+  }
+
+  function remove(trick: Trick): void {
+    const idx = list.value.indexOf(trick.trickID)
+    if (idx > -1) list.value.splice(idx, 1)
   }
 
   const getMasteredTricks = (tricks: Array<Trick>): Array<Trick> => {
@@ -206,7 +211,38 @@ export const useMasteredStore = defineStore('Mastered', () => {
 
   const isMastered = (trick: Trick): boolean => list.value.includes(trick.trickID)
 
-  return { list, toggle, isMastered, calcShareMastered, calcCategoryShareMastered, getMasteredTricks, getHash, loadHash }
+  return { list, toggle, remove, isMastered, calcShareMastered, calcCategoryShareMastered, getMasteredTricks, getHash, loadHash }
+})
+
+// Tricks the user is not interested in learning: left out of the progress bars and recommendations.
+// A trick is in at most one of mastered, todo and irrelevant.
+export const useIrrelevantStore = defineStore('Irrelevant', () => {
+    const { list, loadHash, getHash } = usePersistedIds('irrelevant')
+    // a trick saved as mastered or to-do as well counts as that
+    const masteredIds = useMasteredStore().list
+    const todoIds = useTodoStore().list
+    if (list.value.some(id => masteredIds.includes(id) || todoIds.includes(id))) {
+        list.value = list.value.filter(id => !masteredIds.includes(id) && !todoIds.includes(id))
+    }
+
+    function toggle(trick: Trick): void {
+        const idx = list.value.indexOf(trick.trickID)
+        if (idx > -1) list.value.splice(idx, 1)
+        else {
+            list.value.push(trick.trickID)
+            useTodoStore().remove(trick)
+            useMasteredStore().remove(trick)
+        }
+    }
+
+    function remove(trick: Trick): void {
+        const idx = list.value.indexOf(trick.trickID)
+        if (idx > -1) list.value.splice(idx, 1)
+    }
+
+    const isIrrelevant = (trick: Trick): boolean => list.value.includes(trick.trickID)
+
+    return { list, toggle, remove, isIrrelevant, getHash, loadHash }
 })
 
 export const useFAQ = defineStore('FAQ', {

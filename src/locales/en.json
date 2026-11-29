@@ -93,7 +93,7 @@
     "mastered": "Mastered",
     "non-mastered": "Non-Mastered",
     "todo": "Todo",
-    "irrelevant": "Irrelevant"
+    "irrelevant": "Not interested"
   },
   "error": {
     "noResults": "We couldn't find any tricks",
@@ -112,6 +112,7 @@
     "transferProgress": "Transfer my progress",
     "transferInfo": "Open this link on your new device to bring your progress with you.",
     "summary": "{n} of {total} tricks mastered",
+    "irrelevantNote": "{n} trick you’re not interested in is not counted | {n} tricks you’re not interested in are not counted",
     "empty": "Mark your first tricks as mastered to follow your progress.",
     "byCategory": "By category",
     "browse": "Browse tricks",
@@ -170,6 +171,7 @@
   "trick": {
     "todo": "To do",
     "mastered": "Mastered",
+    "irrelevant": "Not interested",
     "before": "Learn first",
     "related": "Related tricks"
   },

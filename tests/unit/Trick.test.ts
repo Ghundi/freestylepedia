@@ -8,6 +8,7 @@ import Trick from '../../src/pages/Trick.vue'
 import VideoPlayer from '../../src/components/trick/VideoPlayer.vue'
 import ShareSheet from '../../src/components/trick/ShareSheet.vue'
 import { useTrickStore, type Trick as TrickT } from '../../src/scripts/trickStore'
+import { useIrrelevantStore, useTodoStore } from '../../src/scripts/store'
 
 const make = (trickID: string, title: string | string[], videoID: string[], requirements: string[] = [], connections: string[] = []) =>
   ({ trickID, title: Array.isArray(title) ? title : [title], difficulty: 2, category: 'stop', releaseDate: new Date('2024-01-01'),
@@ -106,5 +107,30 @@ describe('Trick page', () => {
     const related = w.findAll('.rail').find(r => r.text().includes(en.trick.related))!
     expect(related.text()).toContain('T-Stop')
     expect(related.text()).not.toContain('Hockey Stop')
+  })
+})
+
+describe('Trick page "not interested" button', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+    useTrickStore().tricks = tricks.map(t => ({ ...t }))
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
+  })
+
+  it('marks the trick, takes it off the todo list and unmarks it again', async () => {
+    localStorage.setItem('todo', JSON.stringify(['0001']))
+    const w = await mountAt('/en/trick/Hockey+Stop')
+    const skip = w.get('.marks .not-interested')
+    expect(skip.text()).toBe(en.trick.irrelevant)
+    expect(skip.attributes('aria-pressed')).toBe('false')
+    await skip.trigger('click')
+    expect(skip.attributes('aria-pressed')).toBe('true')
+    expect(w.findAll('.marks .mark').map(b => b.attributes('aria-pressed'))).toEqual(['false', 'false'])
+    expect(useIrrelevantStore().list).toEqual(['0001'])
+    expect(useTodoStore().list).toEqual([])
+    await skip.trigger('click')
+    expect(skip.attributes('aria-pressed')).toBe('false')
+    expect(useIrrelevantStore().list).toEqual([])
   })
 })

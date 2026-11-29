@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { mdiBookmark, mdiCheckCircle } from '@mdi/js'
+import { mdiBookmark, mdiCheckCircle, mdiEyeOff } from '@mdi/js'
 import AppIcon from './AppIcon.vue'
 import YtThumb from './YtThumb.vue'
 import { strToUrl } from '../../scripts/helpers'
-import { useCategoryStore, useMasteredStore, useTodoStore } from '../../scripts/store'
+import { useCategoryStore, useIrrelevantStore, useMasteredStore, useTodoStore } from '../../scripts/store'
 import { useTrickStore } from '../../scripts/trickStore'
 import type { Trick } from '../../scripts/trickStore'
 
@@ -14,11 +14,19 @@ const props = withDefaults(defineProps<{ trick: Trick; size?: 'm' | 'l' }>(), { 
 const { t, locale } = useI18n()
 const mastered = useMasteredStore()
 const todo = useTodoStore()
+const irrelevant = useIrrelevantStore()
 const trickStore = useTrickStore()
 const categories = useCategoryStore()
 
 const isMastered = computed(() => mastered.isMastered(props.trick))
 const isTodo = computed(() => todo.isOnTodo(props.trick))
+const isIrrelevant = computed(() => irrelevant.isIrrelevant(props.trick))
+// the three marks never overlap: a trick has at most one of them
+const mark = computed(() =>
+  isMastered.value ? { icon: mdiCheckCircle, label: t('marked.mastered') }
+  : isTodo.value ? { icon: mdiBookmark, label: t('marked.todo') }
+  : isIrrelevant.value ? { icon: mdiEyeOff, label: t('marked.irrelevant') }
+  : null)
 const isNew = computed(() => trickStore.newestTrick?.trickID === props.trick.trickID)
 const dotColor = computed(() => categories.getDotColor(props.trick.category))
 const to = computed(() => ({
@@ -29,12 +37,12 @@ const to = computed(() => ({
 
 <template>
   <router-link :to="to" class="thumb" :class="`thumb--${size}`">
-    <span class="frame">
+    <span class="frame" :class="{ 'frame--skipped': isIrrelevant }">
       <YtThumb :video-id="trick.videoID[0]" alt="" />
       <span v-if="isNew" class="tag">{{ t('new') }}</span>
-      <span v-if="isMastered || isTodo" class="mark">
-        <AppIcon :path="isMastered ? mdiCheckCircle : mdiBookmark" :size="16" />
-        <span class="sr-only">{{ isMastered ? t('marked.mastered') : t('marked.todo') }}</span>
+      <span v-if="mark" class="mark">
+        <AppIcon :path="mark.icon" :size="16" />
+        <span class="sr-only">{{ mark.label }}</span>
       </span>
     </span>
     <span class="name">{{ trick.title[0] }}</span>
@@ -60,6 +68,8 @@ const to = computed(() => ({
   outline-offset: 3px;
 }
 .frame { position: relative; display: block; }
+/* a trick the user is not interested in steps back in lists; its badge stays fully visible */
+.frame--skipped > :first-child { opacity: 0.45; }
 .tag {
   position: absolute;
   top: var(--space-2);

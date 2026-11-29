@@ -93,7 +93,7 @@
     "mastered": "Maîtrisé",
     "non-mastered": "Non maîtrisé",
     "todo": "À travailler",
-    "irrelevant": "Non pertinentes"
+    "irrelevant": "Pas pour moi"
   },
   "error": {
     "noResults": "Aucune figure trouvée",
@@ -112,6 +112,7 @@
     "transferProgress": "Transférer ma progression",
     "transferInfo": "Ouvre ce lien sur ton nouvel appareil pour retrouver ta progression.",
     "summary": "{n} figure maîtrisée sur {total} | {n} figures maîtrisées sur {total}",
+    "irrelevantNote": "{n} figure « Pas pour moi » n’est pas comptée | {n} figures « Pas pour moi » ne sont pas comptées",
     "empty": "Marque tes premières figures comme maîtrisées pour suivre ta progression.",
     "byCategory": "Par catégorie",
     "browse": "Voir les figures",
@@ -170,6 +171,7 @@
   "trick": {
     "todo": "À travailler",
     "mastered": "Maîtrisé",
+    "irrelevant": "Pas pour moi",
     "before": "À maîtriser avant",
     "related": "Figures proches"
   },

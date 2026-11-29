@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { useMasteredStore, useTodoStore } from '../../src/scripts/store'
+import { useIrrelevantStore, useMasteredStore, useTodoStore } from '../../src/scripts/store'
 import { applyTransferQuery, isKnownTrickId } from '../../src/scripts/transfer'
 
 describe('transfer link', () => {
@@ -30,6 +30,14 @@ describe('transfer link', () => {
     expect(isKnownTrickId('0001')).toBe(true)
     expect(isKnownTrickId('9999')).toBe(false)
     expect(isKnownTrickId('')).toBe(false)
+  })
+
+  it('adds the tricks not interested in, and a mastered or to-do mark from either device wins', () => {
+    const rest = applyTransferQuery({ irrelevant: '0001,0002,0003', mastered: '0001', todo: '0002' })
+    expect(rest).toEqual({})
+    expect(useIrrelevantStore().list).toEqual(['0003'])
+    expect(useMasteredStore().list).toEqual(['0001'])
+    expect(useTodoStore().list).toEqual(['0002'])
   })
 
   it('leaves no trick both mastered and on the todo list', () => {

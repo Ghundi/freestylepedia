@@ -93,3 +93,46 @@ describe('MyProgress page', () => {
     expect(w.findAll('.rail li').map(li => li.text()).some(text => text.includes(name))).toBe(false)
   })
 })
+
+describe('MyProgress page with tricks marked not interested', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    setActivePinia(createPinia())
+    useTrickStore().tricks = tricks.map(t => ({ ...t }))
+  })
+
+  it('leaves them out of the totals and the bars, and says how many', async () => {
+    localStorage.setItem('mastered', JSON.stringify(['0001']))
+    // both stop tricks: the stop bar goes away
+    localStorage.setItem('irrelevant', JSON.stringify(['0003', '0006']))
+    const w = await mountPage()
+    expect(w.get('.line').text()).toBe('1 of 4 tricks mastered')
+    expect(w.get('.skipped').text()).toBe('2 tricks you’re not interested in are not counted')
+    const overall = w.get('.overall')
+    expect(overall.attributes('aria-valuemax')).toBe('4')
+    expect(overall.get('.fill').attributes('style')).toContain('width: 25%')
+    const bars = w.findAll('.block [role="progressbar"]')
+    expect(bars.map(b => b.attributes('aria-label'))).toEqual([en.categories.footwork])
+    expect(bars[0].attributes('aria-valuemax')).toBe('4')
+  })
+
+  it('has no note when every trick counts', async () => {
+    localStorage.setItem('mastered', JSON.stringify(['0001']))
+    const w = await mountPage()
+    expect(w.find('.skipped').exists()).toBe(false)
+  })
+
+  it('says every trick is done once all the others are mastered', async () => {
+    localStorage.setItem('mastered', JSON.stringify(['0001', '0002', '0003', '0004', '0005']))
+    localStorage.setItem('irrelevant', JSON.stringify(['0006']))
+    const w = await mountPage()
+    expect(w.get('.done').text()).toBe(en.myProgress.allDone)
+  })
+
+  it('never suggests them', async () => {
+    localStorage.setItem('irrelevant', JSON.stringify(['0001', '0002', '0003', '0004', '0005']))
+    const w = await mountPage()
+    expect(w.get('.up-next .next .name').text()).toBe('Hawk Stop')
+    expect(w.findAll('.rail li')).toHaveLength(0)
+  })
+})

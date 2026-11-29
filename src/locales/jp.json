@@ -93,7 +93,7 @@
     "mastered": "習得済み",
     "non-mastered": "未習得",
     "todo": "やる予定",
-    "irrelevant": "不要"
+    "irrelevant": "興味なし"
   },
   "error": {
     "noResults": "該当するトリックが見つかりませんでした。",
@@ -112,6 +112,7 @@
     "transferProgress": "達成度を移行",
     "transferInfo": "新しいデバイスのクリップボードにコピーされたURLを入力してください",
     "summary": "{total}個中{n}個のトリックを習得済み",
+    "irrelevantNote": "「興味なし」の{n}個のトリックは数えていません",
     "empty": "トリックを習得済みにマークすると、達成度を確認できます。",
     "byCategory": "カテゴリー別",
     "browse": "トリックを探す",
@@ -170,6 +171,7 @@
   "trick": {
     "todo": "やる予定",
     "mastered": "習得済み",
+    "irrelevant": "興味なし",
     "before": "先に覚えること",
     "related": "関連トリック"
   },

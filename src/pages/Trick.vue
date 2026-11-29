@@ -2,7 +2,7 @@
   import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
   import { useI18n } from "vue-i18n";
   import { useRoute, useRouter } from "vue-router";
-  import { mdiBookmark, mdiBookmarkOutline, mdiCheckCircle, mdiCheckCircleOutline, mdiShareVariant, mdiArrowLeft } from "@mdi/js";
+  import { mdiBookmark, mdiBookmarkOutline, mdiCheckCircle, mdiCheckCircleOutline, mdiEyeOff, mdiEyeOffOutline, mdiShareVariant, mdiArrowLeft } from "@mdi/js";
   import AppHeader from "@/components/layout/AppHeader.vue";
   import AppButton from "@/components/ui/AppButton.vue";
   import AppIcon from "@/components/ui/AppIcon.vue";
@@ -13,7 +13,7 @@
   import ShareSheet from "@/components/trick/ShareSheet.vue";
   import { strToUrl, UrlToStr } from "@/scripts/helpers";
   import { embedUrl, fallbackThumbnailUrl } from "@/scripts/trickMedia";
-  import { useCategoryStore, useMasteredStore, useTodoStore } from "@/scripts/store";
+  import { useCategoryStore, useIrrelevantStore, useMasteredStore, useTodoStore } from "@/scripts/store";
   import { useTrickStore, type Trick } from "@/scripts/trickStore";
 
   const route = useRoute()
@@ -22,6 +22,7 @@
   const trickStore = useTrickStore()
   const todoStore = useTodoStore()
   const masteredStore = useMasteredStore()
+  const irrelevantStore = useIrrelevantStore()
   const categories = useCategoryStore()
 
   // The router-view is keyed by fullPath, so each trick gets its own instance of this page.
@@ -38,6 +39,7 @@
   const aliases = computed(() => localTitles.value.slice(1))
   const isOnTodo = computed(() => !!trick && todoStore.isOnTodo(trick))
   const isMastered = computed(() => !!trick && masteredStore.isMastered(trick))
+  const isIrrelevant = computed(() => !!trick && irrelevantStore.isIrrelevant(trick))
 
   const byIds = (ids: string[]) => ids.map(id => trickStore.getTrickByID(id)).filter((x): x is Trick => !!x)
   const before = computed(() => trick ? byIds(trick.requirements) : [])
@@ -145,6 +147,13 @@
             :icon="isMastered ? mdiCheckCircle : mdiCheckCircleOutline"
             @click="masteredStore.toggle(trick)"
           >{{ t('trick.mastered') }}</AppButton>
+          <AppButton
+            class="not-interested"
+            variant="ghost"
+            :pressed="isIrrelevant"
+            :icon="isIrrelevant ? mdiEyeOff : mdiEyeOffOutline"
+            @click="irrelevantStore.toggle(trick)"
+          >{{ t('trick.irrelevant') }}</AppButton>
         </div>
 
         <section v-if="trick.videoID.length > 1" class="others">
@@ -238,6 +247,9 @@
   border-color: var(--accent);
   color: var(--accent-text);
 }
+/* "not interested" is the quieter choice: its own row under to do / mastered, and no accent when on */
+.marks .not-interested { grid-column: 1 / -1; color: var(--text-muted); font-weight: 500; }
+.marks .not-interested[aria-pressed='true'] { background: var(--surface-2); border-color: var(--line); color: var(--text); }
 
 .others h2 { margin: 0 0 var(--space-3); font-size: var(--t-lg); font-weight: 600; }
 .alts {

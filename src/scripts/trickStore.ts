@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { checkSpace, getNodeIdxById, getSpaceIdx, graphSearch, isReleased, trickToNode, getSortedTricks, getFilteredTricks, getCategorySizes, list2Trick } from "@/scripts/helpers";
-import { useCategoryStore, useMasteredStore, useSelSortingOrderStore} from "@/scripts/store";
+import { useCategoryStore, useIrrelevantStore, useMasteredStore, useSelSortingOrderStore} from "@/scripts/store";
 import tricks from "@/data/tricks.json"
 
 import type { Node, Edge } from '@vue-flow/core'  
@@ -492,6 +492,9 @@ export const useTrickStore = defineStore('trickStore', {
             try {
                 const recommendedTricks = []
                 const masteredTricks = masteredStore.getMasteredTricks(this.tricks);
+                // a trick the user is not interested in is never suggested
+                const irrelevantStore = useIrrelevantStore()
+                const open = (trick: Trick) => !masteredStore.isMastered(trick) && !irrelevantStore.isIrrelevant(trick)
                 const resLength = 12
                 
                 const baseTrickTitles = ['Triangle', 'Backwards Donut', 'Hockey Stop', 'Eagle', 'Grapevine']
@@ -499,14 +502,14 @@ export const useTrickStore = defineStore('trickStore', {
                 for (let i = 0; i < baseTrickTitles.length; i++) {
                     const trick = this.getTrickByTitle(baseTrickTitles[i])
                     if(!trick) throw Error("recommended trick not found by title: " + baseTrickTitles[i])
-                    if(!masteredStore.isMastered(trick)) {
+                    if(open(trick)) {
                         recommendedTricks.push(trick)
                     }
                 }
                
                 // Tricks that require mastered tricks 
                 for (let i = 0; i < this.tricks.length; i++) {
-                    if(!masteredStore.isMastered(this.tricks[i])) {
+                    if(open(this.tricks[i])) {
                         const requirementIds = this.tricks[i].requirements
                         const masteredIdSet = new Set(masteredTricks.map(t => t.trickID));
                         const allRequirementsMastered = requirementIds.every(id =>
@@ -522,7 +525,7 @@ export const useTrickStore = defineStore('trickStore', {
                 const sortedTricks: Array<Trick> = getSortedTricks(this.tricks, 'difficultyUp') as Array<Trick>
                 if(recommendedTricks.length < resLength) {
                     for (let i = 0; i < sortedTricks.length; i++) {
-                        if(!masteredStore.isMastered(sortedTricks[i]) && !recommendedTricks.includes(sortedTricks[i])) {
+                        if(open(sortedTricks[i]) && !recommendedTricks.includes(sortedTricks[i])) {
                             recommendedTricks.push(sortedTricks[i])
                             if(recommendedTricks.length == resLength) {
                                 break;
