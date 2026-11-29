@@ -15,6 +15,7 @@ import IFP from "../assets/supporters/IFP Print Brust Link.webp"
 import ICD from "../assets/supporters/ICD.webp"
 import IceIceDilly from "../assets/supporters/IceIceDilly.webp"
 import IcePulse from "../assets/supporters/IcePulse.webp"
+import Frostz63 from "../assets/supporters/63Frostz.webp"
 import { Trick } from '@/scripts/trickStore';
 import { visibleOnBackground } from '@/scripts/contrast';
 import { THEME_COLORS, THEME_SURFACE_2, useThemeMode } from '@/scripts/theme';
@@ -278,6 +279,11 @@ export const useSupporters = defineStore('supporters', {
                     imgSrc: IcePulse,
                     name: 'IcePulse',
                     link: 'https://www.instagram.com/icepulse18'
+                },
+                {
+                    imgSrc: Frostz63,
+                    name: '63Frostz',
+                    link: 'https://www.instagram.com/63.frostz'
                 },
             ]
         }
