@@ -1,11 +1,12 @@
 <script setup>
 
-import { ref } from 'vue';
+import { defineAsyncComponent, ref, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useTrickStore } from "@/scripts/trickStore";
 import AppHeader from '@/components/layout/AppHeader.vue';
 import AppFooter from '@/components/layout/AppFooter.vue';
 import SearchOverlay from '@/components/home/SearchOverlay.vue';
+import { usePendingImport } from '@/scripts/transfer';
 import { useSearchOpen } from '@/scripts/ui';
 import LocaleLayout from './components/localeLayout.vue';
 
@@ -19,6 +20,13 @@ useRouter().isReady().then(() => { pageReady.value = true; });
 const trickStore = useTrickStore();
 trickStore.loadTricks();
 
+// The replace-or-merge dialog for progress from another device: loaded the first time it is needed,
+// then kept, so closing it returns focus like any other dialog.
+const ImportDialog = defineAsyncComponent(() => import('@/components/progress/ImportDialog.vue'));
+const pendingImport = usePendingImport();
+const importNeeded = ref(false);
+watchEffect(() => { if (pendingImport.value) importNeeded.value = true; });
+
 </script>
 
 
@@ -31,6 +39,7 @@ trickStore.loadTricks();
     </main>
     <AppFooter v-if="pageReady"/>
     <SearchOverlay v-model:open="searchOpen"/>
+    <ImportDialog v-if="importNeeded"/>
   </div>
 </template>
 

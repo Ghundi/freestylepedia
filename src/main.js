@@ -20,7 +20,7 @@ import '@fontsource-variable/onest'
 import '@/styles/tokens.css'
 import '@/styles/base.css'
 import { initTheme } from '@/scripts/theme.ts'
-import { applyTransferQuery } from '@/scripts/transfer.ts'
+import { applyTransferHash, applyTransferQuery } from '@/scripts/transfer.ts'
 import { storedLang } from '@/scripts/lang.ts'
 
 
@@ -135,6 +135,8 @@ router.beforeEach((to, from, next) => {
     // to this history entry does not apply it again over marks made since.
     const rest = applyTransferQuery(to.query, pinia);
     if (rest) return next({ path: to.path, query: rest, hash: to.hash, replace: true });
+    // a progress code (#p=…) in the hash: never sent to the server, and dropped from the URL the same way
+    if (applyTransferHash(to.hash, pinia)) return next({ path: to.path, query: to.query, hash: '', replace: true });
 
     const { lang } = to.params;
 
