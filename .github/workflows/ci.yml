@@ -13,7 +13,8 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          # the same Node version Render builds the site with
+          node-version-file: .node-version
           cache: npm
 
       - run: npm ci          # clean install from package-lock.json
