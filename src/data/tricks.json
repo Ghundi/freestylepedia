@@ -191,7 +191,7 @@
   },
   {
     "trickID": "trick0020",
-    "title": ["Grapevine", "de{Knoten}", "de{Gummifuß}", "de{Achter}"],
+    "title": ["Grapevine", "de{Knoten}", "de{Gummifuß}", "de{Achter}", "Crazy"],
     "difficulty": 2,
     "category": "Footwork",
     "releaseDate": "2020-02-14",
@@ -938,5 +938,55 @@
     "videoID": ["TMP"],
     "requirements": [],
     "connections": ["trick0007"]
+  },
+  {
+    "trickID": "trick0095",
+    "title": ["Pinguin Stop"],
+    "difficulty": 2,
+    "category": "Stop",
+    "releaseDate": "2056-11-22",
+    "videoID": ["TMP"],
+    "requirements": ["trick0033"],
+    "connections": ["trick0005", "trick0033"]
+  },
+  {
+    "trickID": "trick0096",
+    "title": ["Jazz split"],
+    "difficulty": 3,
+    "category": "Ground",
+    "releaseDate": "2056-11-22",
+    "videoID": ["TMP"],
+    "requirements": [],
+    "connections": []
+  },
+  {
+    "trickID": "trick0097",
+    "title": ["Single Backwards Toe Stop"],
+    "difficulty": 5,
+    "category": "Stop",
+    "releaseDate": "2056-11-22",
+    "videoID": ["TMP"],
+    "requirements": [],
+    "connections": []
+  },
+  {
+    "trickID": "trick0098",
+    "title": ["Bootslide Spin"],
+    "difficulty": 3,
+    "category": "Hydroblading",
+    "releaseDate": "2056-02-07",
+    "videoID": ["TMP"],
+    "requirements": ["trick0085"],
+    "connections": ["trick0085"]
+  },
+  {
+    "trickID": "trick0099",
+    "title": ["Cannon Stop", "Shoot-the-duck Stop"],
+    "difficulty": 2,
+    "category": "Stop",
+    "releaseDate": "2056-02-07",
+    "videoID": ["TMP"],
+    "requirements": ["trick0045"],
+    "connections": ["trick0045"]
   }
 ]
