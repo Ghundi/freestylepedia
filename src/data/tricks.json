@@ -941,13 +941,13 @@
   },
   {
     "trickID": "trick0095",
-    "title": ["Pinguin Stop"],
+    "title": ["Penguin Stop","de{Pinguin Stop}"],
     "difficulty": 2,
     "category": "Stop",
-    "releaseDate": "2056-11-22",
-    "videoID": ["TMP"],
-    "requirements": ["trick0033"],
-    "connections": ["trick0005", "trick0033"]
+    "releaseDate": "2026-12-05",
+    "videoID": ["QIKsZxyCdzQ"],
+    "requirements": ["trick0042"],
+    "connections": ["trick0033","trick0047"]
   },
   {
     "trickID": "trick0096",
