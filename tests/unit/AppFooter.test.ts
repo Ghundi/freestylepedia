@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
@@ -33,5 +33,25 @@ describe('AppFooter', () => {
     const help = w.findAll('a').find(a => a.text() === en.footer.help)
     expect(about?.attributes('href')).toBe('/en/AboutUs')
     expect(help?.attributes('href')).toBe('/en/Help')
+  })
+
+  describe('build stamp', () => {
+    afterEach(() => vi.unstubAllEnvs())
+
+    it('shows the commit, linked on GitHub, and the day of the build', async () => {
+      vi.stubEnv('APP_COMMIT', '2357d21')
+      vi.stubEnv('APP_BUILD_DATE', '2026-12-05')
+      const version = (await mountFooter()).find('.version')
+      expect(version.text()).toBe('Freestylepedia · 2357d21 · 2026-12-05')
+      expect(version.find('a').attributes('href')).toBe('https://github.com/Ghundi/freestylepedia/commit/2357d21')
+    })
+
+    it('shows dev without a link when the build knows no commit', async () => {
+      vi.stubEnv('APP_COMMIT', '')
+      vi.stubEnv('APP_BUILD_DATE', '')
+      const version = (await mountFooter()).find('.version')
+      expect(version.text()).toBe('Freestylepedia · dev')
+      expect(version.find('a').exists()).toBe(false)
+    })
   })
 })

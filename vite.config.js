@@ -9,11 +9,28 @@ import path from 'path';
 import fs from 'fs';
 
 import { resolve, dirname } from "node:path";
+import { execSync } from 'node:child_process';
 import VueI18nPlugin from "@intlify/unplugin-vue-i18n/vite";
 import { prerender } from './scripts/prerender.mjs';
 
+// The commit this build is made from, shown in the footer, so a page that was cached for a long time shows
+// which version it is. Render names the commit in RENDER_GIT_COMMIT; elsewhere git is asked.
+function buildCommit() {
+  if (process.env.RENDER_GIT_COMMIT) return process.env.RENDER_GIT_COMMIT.slice(0, 7);
+  try {
+    return execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  } catch {
+    return 'dev';
+  }
+}
+
 
 export default defineConfig({
+  define: {
+    'import.meta.env.APP_COMMIT': JSON.stringify(buildCommit()),
+    // the day of the build (UTC), as 2026-12-05
+    'import.meta.env.APP_BUILD_DATE': JSON.stringify(new Date().toISOString().slice(0, 10)),
+  },
   build: {
     // Small images stay separate files instead of base64 inside the JavaScript, where they barely
     // compress and load before anything shows (the footer's supporter logos were 27 KB of it).

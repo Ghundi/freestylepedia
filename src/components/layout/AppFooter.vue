@@ -20,6 +20,12 @@ const social = [
   { href: 'https://www.instagram.com/blackbird_ice_freestyle', icon: mdiInstagram, label: 'Instagram' },
   { href: 'https://github.com/Ghundi/freestylepedia', icon: mdiGithub, label: 'GitHub' },
 ]
+
+// the commit and day this copy of the site was built from (see vite.config.js): a page that was cached
+// for a long time shows here which version it is
+const commit: string = import.meta.env.APP_COMMIT || 'dev'
+const buildDate: string = import.meta.env.APP_BUILD_DATE || ''
+const commitUrl = commit === 'dev' ? '' : `https://github.com/Ghundi/freestylepedia/commit/${commit}`
 </script>
 
 <template>
@@ -58,7 +64,12 @@ const social = [
           </a>
         </li>
       </ul>
-      <p class="muted">{{ new Date().getFullYear() }} — Freestylepedia</p>
+      <p class="muted version">
+        Freestylepedia ·
+        <a v-if="commitUrl" :href="commitUrl" target="_blank" rel="noopener">{{ commit }}</a>
+        <span v-else>{{ commit }}</span>
+        <template v-if="buildDate"> · {{ buildDate }}</template>
+      </p>
     </div>
   </footer>
 </template>
@@ -88,6 +99,9 @@ const social = [
 /* the ring keeps black logos apart from the dark page */
 .logo--supporter { border-radius: 50%; background: #000; box-shadow: 0 0 0 1px var(--line); }
 .muted { margin: 0; color: var(--text-muted); font-size: var(--t-sm); text-align: center; }
+.version { font-variant-numeric: tabular-nums; }
+.version a { color: inherit; text-decoration: none; }
+@media (hover: hover) { .version a:hover { text-decoration: underline; } }
 @media (min-width: 900px) {
   .footer { padding-bottom: var(--space-6); }
 }
