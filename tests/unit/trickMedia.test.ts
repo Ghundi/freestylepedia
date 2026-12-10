@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import localThumbs from '../../src/data/localThumbs.json'
 import tricks from '../../src/data/tricks.json'
 import { thumbFrameInfo, frameThumbnailUrl, fallbackThumbnailUrl, embedUrl, hasLocalThumb } from '../../src/scripts/trickMedia'
+import { isReleased } from '../../scripts/prerender.mjs'
 
 describe('trickMedia', () => {
   it('builds the frame thumbnail url', () => {
@@ -25,8 +26,13 @@ describe('trickMedia', () => {
     expect(hasLocalThumb('abc')).toBe(false)
   })
   it('covers the first video of every released trick', () => {
-    // the videos after the first (full tutorials) show the thumbnail set on YouTube instead
-    const ids = (tricks as { videoID: string[] }[]).map(t => t.videoID[0]).filter(id => id !== 'TMP')
+    // the videos after the first (full tutorials) show the thumbnail set on YouTube instead.
+    // Unreleased tricks are hidden by the app, and their video may still be private on YouTube,
+    // so their frame can only be picked once they are published (dated).
+    const now = new Date()
+    const ids = (tricks as { videoID: string[], releaseDate: string }[])
+      .filter(t => isReleased(t, now))
+      .map(t => t.videoID[0]).filter(id => id !== 'TMP')
     expect(ids.filter(id => !hasLocalThumb(id))).toEqual([])
   })
   it('builds the fallback thumbnail url', () => {
