@@ -961,12 +961,12 @@
   },
   {
     "trickID": "trick0097",
-    "title": ["Single Backwards Toe Stop"],
+    "title": ["Backwards Single Toe Stop"],
     "difficulty": 5,
     "category": "Stop",
     "releaseDate": "2056-11-22",
-    "videoID": ["TMP"],
-    "requirements": [],
+    "videoID": ["8OShkms0qfI"],
+    "requirements": ["trick0100"],
     "connections": []
   },
   {
@@ -988,5 +988,15 @@
     "videoID": ["TMP"],
     "requirements": ["trick0045"],
     "connections": ["trick0045"]
+  },
+  {
+    "trickID": "trick0100",
+    "title": ["Backwards Double Toe Stop"],
+    "difficulty": 3,
+    "category": "Stop",
+    "releaseDate": "2056-11-22",
+    "videoID": ["TMP"],
+    "requirements": [],
+    "connections": ["trick0097"]
   }
 ]
