@@ -462,7 +462,7 @@
   {
     "trickID": "trick0047",
     "title": ["Outside Edge"],
-    "difficulty": 3,
+    "difficulty": 2,
     "category": "Stop",
     "releaseDate": "2019-03-29",
     "videoID": ["T80WCrKnaFg"],
@@ -936,8 +936,8 @@
     "category": "Stop",
     "releaseDate": "2056-11-22",
     "videoID": ["TMP"],
-    "requirements": [],
-    "connections": ["trick0007"]
+    "requirements": ["trick0047"],
+    "connections": ["trick0007", "trick0077"]
   },
   {
     "trickID": "trick0095",
